@@ -1,18 +1,38 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import '../../tailwind.css';
+import { Stack, usePathname } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { BottomNavigation, palette } from '@/components/store-ui';
+import { StoreProvider } from '@/state/store';
 
-SplashScreen.preventAutoHideAsync();
+const tabPaths = ['/', '/index', '/categories', '/search', '/wishlist', '/profile'];
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function AppFrame() {
+  const pathname = usePathname();
+  const showTabs = tabPaths.includes(pathname);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <View className="flex-1 bg-paper">
+      <StatusBar style="dark" />
+      <Stack screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: palette.paper },
+        animation: 'fade',
+      }} />
+      {showTabs && <BottomNavigation pathname={pathname} />}
+    </View>
   );
 }
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <StoreProvider>
+        <AppFrame />
+      </StoreProvider>
+    </SafeAreaProvider>
+  );
+}
+
